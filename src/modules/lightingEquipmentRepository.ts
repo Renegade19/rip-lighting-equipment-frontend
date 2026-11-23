@@ -15,11 +15,6 @@ export function filterLightingEquipment(
     && equipment.powerWatt >= lower && equipment.powerWatt <= upper)
 }
 
-// Асинхронный интерфейс пригодится в ЛР6. Сейчас здесь нет HTTP-запросов.
-export async function getLightingEquipmentList(powerFilter: LightingEquipmentPowerFilter) {
-  return filterLightingEquipment(lightingEquipmentMock, powerFilter)
-}
-
 export function getLightingEquipmentById(equipmentId: string | undefined) {
   if (!equipmentId || !/^[1-9]\d*$/.test(equipmentId)) return undefined
   return lightingEquipmentMock.find((equipment) => equipment.equipmentStatus === 'опубликован'

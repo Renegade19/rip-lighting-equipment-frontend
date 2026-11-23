@@ -71,3 +71,21 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .lighting-equipment-feed-unavailable a { display: block; color: #cc4902; margin-top: 14px; }
 .lighting-equipment-not-found { padding: 36px 20px; }
 .lighting-equipment-not-found h1 { font-size: 22px; }
+/* ЛР6: формы, состояние запросов, удаление. */
+.lighting-equipment-interactions { border: 0; padding: 0; margin: 0; min-width: 0; height: 100%; }
+.lighting-equipment-form-page { padding: 24px 20px; }
+.lighting-equipment-form-page h1 { font-size: 24px; margin-bottom: 22px; }
+.lighting-equipment-form-page .form-label { margin-top: 14px; }
+.lighting-equipment-form-page .btn { margin: 18px 8px 0 0; }
+.lighting-equipment-form-page .btn-primary { background: #f66300; border-color: #f66300; }
+.lighting-equipment-form-page p { color: #62626b; font-size: 14px; }
+.lighting-equipment-draft-image { max-width: 100%; height: 150px; object-fit: contain; display: block; margin: auto; }
+.lighting-equipment-draft-video { display: block; width: 100%; max-height: 180px; margin-top: 12px; }
+.lighting-equipment-delete.btn { margin: 0 12px 12px; font-size: 13px; }
+.lighting-equipment-card a { color: inherit; }
+.lighting-equipment-source { background: #fff5eb; color: #894000; font-size: 11px; padding: 8px 12px; flex-shrink: 0; }
+.lighting-equipment-busy { display: flex; gap: 10px; align-items: center; padding: 8px 12px; font-size: 12px; background: #fff; color: #a33c00; flex-shrink: 0; }
+.lighting-equipment-error.alert { font-size: 13px; margin: 0; border-radius: 0; flex-shrink: 0; }
+.lighting-equipment-feed-likes.btn { text-decoration: none; border: 0; padding: 0; }
+.lighting-equipment-feed-likes.btn:disabled { opacity: 1; color: #ff8a3d; }
+.lighting-equipment-feed-likes[aria-pressed=true] { color: #ff4a33; }

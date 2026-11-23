@@ -1,0 +1,66 @@
+{
+  "info": {
+    "name": "LumiCalc ЛР6 Проверка JWT",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "lightingApiUrl",
+      "value": "http://127.0.0.1:3000/api"
+    },
+    {
+      "key": "lightingJwt",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Плитка светильников с признаком создателя",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{lightingJwt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{lightingApiUrl}}/lighting-equipment?minPowerWatt=0&maxPowerWatt=10",
+          "host": [
+            "{{lightingApiUrl}}"
+          ],
+          "path": [
+            "lighting-equipment"
+          ],
+          "query": [
+            {
+              "key": "minPowerWatt",
+              "value": "0"
+            },
+            {
+              "key": "maxPowerWatt",
+              "value": "10"
+            }
+          ]
+        },
+        "description": "Скопировать JWT из Application → Local storage → lumicalc.lightingUser.jwt в переменную lightingJwt. У своих моделей ожидается isCreatedByCurrentUser=1."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Ответ 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Есть свои светильники\", () => pm.expect(pm.response.json().some(x => x.isCreatedByCurrentUser === 1)).to.be.true);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

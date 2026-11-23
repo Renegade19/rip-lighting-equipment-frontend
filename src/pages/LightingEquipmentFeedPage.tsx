@@ -3,48 +3,46 @@ import { Alert, Button } from 'react-bootstrap'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { LightingEquipmentVideo } from '../components/LightingEquipmentVideo'
 import { LightingEquipmentIcon } from '../components/LightingEquipmentIcon'
-import { getLightingEquipmentById, getNextLightingEquipment } from '../modules/lightingEquipmentRepository'
+import { getNextLightingEquipment } from '../modules/lightingEquipmentRepository'
+import { loadLightingEquipmentFeed, setLightingEquipmentLike } from '../store/lightingEquipmentSlice'
+import { useLightingDispatch, useLightingSelector } from '../store/hooks'
 import type { LightingEquipment } from '../types/lightingEquipment'
-
-function LightingEquipmentFeedContent({ lightingEquipment, nextLightingEquipment }: {
-  lightingEquipment: LightingEquipment; nextLightingEquipment?: LightingEquipment
-}) {
+function LightingEquipmentFeedContent({ equipment, nextEquipment }: { equipment: LightingEquipment; nextEquipment?: LightingEquipment }) {
+  const dispatch = useLightingDispatch()
   const navigate = useNavigate()
-  const [isLightingEquipmentDescriptionExpanded, setIsLightingEquipmentDescriptionExpanded] = useState(false)
-  useEffect(() => { document.title = `${lightingEquipment.equipmentName} — LumiCalc` }, [lightingEquipment.equipmentName])
+  const token = useLightingSelector(state => state.lightingUser.token)
+  const [expanded, setExpanded] = useState(false)
+  const count = equipment.likesTotal ?? equipment.likedUserIds?.length ?? 0
+  useEffect(() => { document.title = `${equipment.equipmentName} — LumiCalc` }, [equipment.equipmentName])
   return <article className="lighting-equipment-feed">
-    <LightingEquipmentVideo key={lightingEquipment.equipmentId} lightingEquipment={lightingEquipment} />
+    <LightingEquipmentVideo key={equipment.equipmentId} lightingEquipment={equipment} />
     <div className="lighting-equipment-feed-gradient" />
-    <div className="lighting-equipment-feed-info">
-      <h1>{lightingEquipment.equipmentName}</h1>
-      <p id="lighting-equipment-description" className={isLightingEquipmentDescriptionExpanded ? '' : 'lighting-equipment-description-short'}>{lightingEquipment.shortDescription}</p>
-      <Button variant="link" className="lighting-equipment-description-toggle"
-        aria-expanded={isLightingEquipmentDescriptionExpanded} aria-controls="lighting-equipment-description"
-        onClick={() => setIsLightingEquipmentDescriptionExpanded((expanded) => !expanded)}>
-        {isLightingEquipmentDescriptionExpanded ? 'Меньше' : 'Больше'}
-      </Button>
+    <div className="lighting-equipment-feed-info"><h1>{equipment.equipmentName}</h1>
+      <p id="lighting-equipment-description" className={expanded ? '' : 'lighting-equipment-description-short'}>{equipment.shortDescription}</p>
+      <Button variant="link" className="lighting-equipment-description-toggle" aria-expanded={expanded} aria-controls="lighting-equipment-description" onClick={() => setExpanded(!expanded)}>{expanded ? 'Меньше' : 'Больше'}</Button>
     </div>
     <aside className="lighting-equipment-feed-side" aria-label="Характеристики светильника">
-      <div className="lighting-equipment-feed-spec"><strong>{lightingEquipment.powerWatt} Вт</strong><span>Мощность</span></div>
-      <div className="lighting-equipment-feed-spec"><strong>{lightingEquipment.beamAngleDeg}°</strong><span>Угол</span></div>
-      <span className="lighting-equipment-feed-likes" aria-label={`Лайков: ${lightingEquipment.likedUserIds.length}`}>
-        <LightingEquipmentIcon name="like" />{lightingEquipment.likedUserIds.length}
-      </span>
-      <Button className="lighting-equipment-next" variant="link" disabled={!nextLightingEquipment}
-        aria-label="Следующий светильник" onClick={() => {
-          if (nextLightingEquipment) navigate(`/lighting-equipment/feed/${nextLightingEquipment.equipmentId}`)
-        }}><LightingEquipmentIcon name="next" /><span>Далее</span></Button>
+      <div className="lighting-equipment-feed-spec"><strong>{equipment.powerWatt} Вт</strong><span>Мощность</span></div>
+      <div className="lighting-equipment-feed-spec"><strong>{equipment.beamAngleDeg}°</strong><span>Угол</span></div>
+      <Button variant="link" className="lighting-equipment-feed-likes" disabled={!token} aria-label={equipment.isLikedByCurrentUser ? 'Отменить лайк' : 'Поставить лайк'} aria-pressed={!!equipment.isLikedByCurrentUser}
+        onClick={() => dispatch(setLightingEquipmentLike({ equipmentId: equipment.equipmentId, equipmentLike: equipment.isLikedByCurrentUser ? 0 : 1 }))}><LightingEquipmentIcon name="like" />{count}</Button>
+      <Button className="lighting-equipment-next" variant="link" disabled={!nextEquipment} aria-label="Следующий светильник" onClick={() => { if (nextEquipment) navigate(`/lighting-equipment/feed/${nextEquipment.equipmentId}`) }}><LightingEquipmentIcon name="next" /><span>Далее</span></Button>
     </aside>
   </article>
 }
-
-export function LightingEquipmentFeedPage({ lightingEquipment }: { lightingEquipment: LightingEquipment[] }) {
+export function LightingEquipmentFeedPage() {
   const { equipmentId } = useParams()
-  const equipment = equipmentId ? getLightingEquipmentById(equipmentId) : lightingEquipment[0]
-  if (!equipment) return <div className="lighting-equipment-feed-unavailable"><Alert variant="light">
-    {equipmentId ? 'Светильник недоступен.' : 'В выбранном диапазоне нет светильников.'}
-    <Link to="/lighting-equipment">Вернуться к плитке</Link>
-  </Alert></div>
-  const nextEquipment = getNextLightingEquipment(lightingEquipment, equipment.equipmentId)
-  return <LightingEquipmentFeedContent key={equipment.equipmentId} lightingEquipment={equipment} nextLightingEquipment={nextEquipment} />
+  const dispatch = useLightingDispatch()
+  const { feed, items, pending } = useLightingSelector(state => state.lightingEquipment)
+  const token = useLightingSelector(state => state.lightingUser.token)
+  const validId = !equipmentId || /^[1-9]\d*$/.test(equipmentId)
+  const resolvedId = equipmentId ? Number(equipmentId) : items[0]?.equipmentId
+  useEffect(() => {
+    if (!validId || !resolvedId) return
+    const request = dispatch(loadLightingEquipmentFeed(resolvedId))
+    return () => { request.abort() }
+  }, [dispatch, resolvedId, validId, token])
+  const matches = validId && feed && feed.equipmentId === resolvedId
+  if (!matches || pending[loadLightingEquipmentFeed.typePrefix]) return <div className="lighting-equipment-feed-unavailable"><Alert variant="light">{Object.keys(pending).length ? 'Загрузка светильника…' : 'Светильник недоступен.'}<Link to="/lighting-equipment">Вернуться к плитке</Link></Alert></div>
+  return <LightingEquipmentFeedContent key={feed.equipmentId} equipment={feed} nextEquipment={getNextLightingEquipment(items, feed.equipmentId)} />
 }

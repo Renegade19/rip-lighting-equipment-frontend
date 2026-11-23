@@ -7,10 +7,11 @@ export interface LightingEquipment {
   videoUrl: string
   powerWatt: number
   beamAngleDeg: number
-  likedUserIds: readonly number[]
+  likedUserIds?: number[]
+  likesTotal?: number
+  isCreatedByCurrentUser?: number
+  isLikedByCurrentUser?: number
+  creatorId?: number
 }
-
-export interface LightingEquipmentPowerFilter {
-  minPowerWatt: number
-  maxPowerWatt: number
-}
+export interface LightingEquipmentPowerFilter { minPowerWatt: number; maxPowerWatt: number }
+export interface LightingUser { userId: number; login: string; fullName: string }

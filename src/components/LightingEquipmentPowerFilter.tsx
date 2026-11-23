@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, Form } from 'react-bootstrap'
 import type { LightingEquipmentPowerFilter as LightingEquipmentPowerFilterValue } from '../types/lightingEquipment'
 
@@ -10,6 +10,7 @@ interface LightingEquipmentPowerFilterProps {
 export function LightingEquipmentPowerFilter({ powerFilter, onApplyLightingEquipmentPower }: LightingEquipmentPowerFilterProps) {
   const [minPowerWatt, setMinPowerWatt] = useState(powerFilter.minPowerWatt)
   const [maxPowerWatt, setMaxPowerWatt] = useState(powerFilter.maxPowerWatt)
+  useEffect(() => { setMinPowerWatt(powerFilter.minPowerWatt); setMaxPowerWatt(powerFilter.maxPowerWatt) }, [powerFilter])
   return <Form className="lighting-equipment-power-filter" onSubmit={(event) => {
     event.preventDefault()
     onApplyLightingEquipmentPower({ minPowerWatt, maxPowerWatt })
