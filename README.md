@@ -35,7 +35,7 @@ npm run dev
 
 `src/store/lightingEquipmentSlice.ts`: powerFilter, items, feed, draft, source, pending (requestId для каждой операции), error, revision. Состояние не персистируется. Фильтр сохраняется при переходах между страницами в рамках открытого приложения. configureStore включает redux-thunk и Redux DevTools.
 
-Все семь операций домена светильников вызываются из именованных по теме createAsyncThunk через **сгенерированный Axios-клиент** `src/api/generated/LightingEquipmentApi.ts`. Генератор swagger-typescript-api получает спецификацию Swagger бэкенда и исключает домен пользователей. Скрипт: `scripts/generate-lighting-api.mjs`; команда: `npm run generate:api`. Генерируемый файл вручную не редактируется.
+Операции чтения и изменения светильников вызываются из именованных по теме createAsyncThunk через **сгенерированный Axios-клиент** `src/api/generated/LightingEquipmentApi.ts`. Генератор swagger-typescript-api получает спецификацию Swagger бэкенда и исключает домен пользователей. Скрипт: `scripts/generate-lighting-api.mjs`; команда: `npm run generate:api`. Генерируемый файл вручную не редактируется.
 
 Вход и выход написаны **вручную на Axios**, без сгенерированных методов и без thunk: компоненты вызывают Axios и отправляют обычные actions. React Context самостоятельно не создаётся; Provider из react-redux подключает Redux store.
 
@@ -66,3 +66,17 @@ npm run build
 Материалы сдачи находятся в [`docs/lab6`](docs/lab6): отчёт ЛР6, актуализированная РПЗ с ТЗ, ответы на контрольные вопросы, единый проект StarUML с диаграммой прецедентов и коллекция Postman. Требования конкретной редакции и сценарий показа находятся в `docs/lab6-requirements.md`.
 
 Репозиторий бэкенда: https://github.com/Renegade19/rip-lighting-equipment . Репозиторий фронтенда: https://github.com/Renegade19/rip-lighting-equipment-frontend . GitHub Pages, PWA и HTTPS относятся к следующему этапу и пока не опубликованы.
+
+## Дополнительные характеристики светильника
+
+С ЛР4 схема включает пять таблиц. `lighting_attributes` — справочник: `attribute_id integer PK`, `attribute_name varchar(100) UNIQUE NOT NULL`. `lighting_equipment_attribute_values` — вертикальная таблица значений: `equipment_id integer PK FK`, `attribute_id integer PK FK`, `attribute_value varchar(500) NOT NULL`. Составной PK `(equipment_id, attribute_id)` запрещает повтор одной характеристики у модели; внешние ключи имеют RESTRICT. Это связь м-м между светильниками и атрибутами с собственным значением на связи. У разных светильников наборы различаются; добавление названия и строки значения не требует ALTER TABLE. Единица измерения указывается в имени, например «Цветовая температура, К». Мощность и угол остаются основными фиксированными полями.
+
+`GET /api/lighting-equipment/feed?equipmentId=1` возвращает `attributes: [{attributeId: 1, attributeName: "Цоколь", attributeValue: "E27"}]`. Черновик и ответ публикации тоже содержат `attributes`; без характеристик передаётся `[]`.
+
+- `GET /api/lighting-equipment/attributes` — справочник `{attributeId, attributeName}[]`, доступен гостю.
+- `PUT /api/lighting-equipment/{equipment_id}/attributes` — полная замена набора своего неудалённого светильника с JWT. Тело: `{"attributes":[{"attributeName":"Цоколь","attributeValue":"E27"}]}`. Новые имена автоматически создаются в справочнике. `{"attributes":[]}` очищает набор этой модели, сохраняя общий справочник. Нет поля или null — 400; неавторизованный запрос — 401; чужая модель — 403; отсутствующая/удалённая — 404.
+- PUT публикации принимает необязательный `attributes` с тем же составом. Отсутствующий массив сохраняет ранее заданные значения, пустой очищает их. Публикация и замена характеристик выполняются в одной транзакции.
+
+До 50 характеристик на модель; имя 1–100 символов, значение 1–500. Пробелы по краям удаляются, пустые строки и повтор одного имени отклоняются с 400. Имена сравниваются с учётом регистра. Удаление строки у модели не удаляет этот атрибут у остальных моделей.
+
+На странице ленты кнопка «Характеристики» открывает список названий и значений. В ЛР5 он берётся только из mock, без Redux и API. В ЛР6 данные поступают из API через сгенерированный Axios-клиент и thunk; создателю доступно «Изменить характеристики». В форме публикации можно добавлять и удалять строки.

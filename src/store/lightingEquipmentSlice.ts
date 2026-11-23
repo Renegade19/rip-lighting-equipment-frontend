@@ -5,7 +5,7 @@ import { lightingEquipmentMock } from '../mocks/lightingEquipmentMock'
 import { defaultLightingEquipmentPowerFilter, filterLightingEquipment } from '../modules/lightingEquipmentRepository'
 import { lightingUserAuthenticated, lightingUserSignedOut } from './lightingUserSlice'
 import type { RootState } from './store'
-import type { LightingEquipment, LightingEquipmentPowerFilter } from '../types/lightingEquipment'
+import type { LightingEquipment, LightingEquipmentPowerFilter, LightingEquipmentAttribute } from '../types/lightingEquipment'
 import type { DsLightingEquipmentSerializer, DsLightingEquipmentFeedSerializer, DsLightingEquipmentTileSerializer } from '../api/generated/LightingEquipmentApi'
 
 type RequestConfig = { state: RootState; rejectValue: string }
@@ -18,7 +18,8 @@ export function normalizeLightingEquipment(row: DsLightingEquipmentSerializer | 
     imageUrl: lightingMediaUrl(row.imageUrl), videoUrl: lightingMediaUrl(detail.videoUrl),
     powerWatt: row.powerWatt ?? 0, beamAngleDeg: detail.beamAngleDeg ?? 0,
     likesTotal: detail.likesTotal ?? 0, isCreatedByCurrentUser: detail.isCreatedByCurrentUser ?? 0,
-    isLikedByCurrentUser: detail.isLikedByCurrentUser ?? 0, creatorId: detail.creatorId,
+    isLikedByCurrentUser: detail.isLikedByCurrentUser ?? 0, creatorId: detail.creatorId ?? detail.creator?.userId,
+    attributes: (detail.attributes || []).map(a => ({ attributeId: a.attributeId, attributeName: a.attributeName || '', attributeValue: a.attributeValue || '' })),
   }
 }
 export const loadLightingEquipment = equipmentThunk('lightingEquipment/loadLightingEquipment', async (_, { getState, rejectWithValue, signal }) => {
@@ -60,11 +61,17 @@ export const createLightingEquipment = equipmentThunk('lightingEquipment/createL
     return normalizeLightingEquipment(data)
   } catch (error) { return rejectWithValue(lightingError(error)) }
 })
-export const publishLightingEquipment = equipmentThunk('lightingEquipment/publishLightingEquipment', async (input: { equipmentId: number; shortDescription: string; powerWatt: number; beamAngleDeg: number }, { getState, rejectWithValue }) => {
+export const publishLightingEquipment = equipmentThunk('lightingEquipment/publishLightingEquipment', async (input: { equipmentId: number; shortDescription: string; powerWatt: number; beamAngleDeg: number; attributes?: LightingEquipmentAttribute[] }, { getState, rejectWithValue }) => {
   try {
     const { equipmentId, ...fields } = input
     const { data } = await lightingEquipmentClient.lightingEquipment.publishUpdate({ equipmentId }, fields, lightingAuthorization(getState().lightingUser.token))
     return normalizeLightingEquipment(data)
+  } catch (error) { return rejectWithValue(lightingError(error)) }
+})
+export const saveLightingEquipmentAttributes = equipmentThunk('lightingEquipment/saveLightingEquipmentAttributes', async (input: { equipmentId: number; attributes: LightingEquipmentAttribute[] }, { getState, rejectWithValue }) => {
+  try {
+    const { data } = await lightingEquipmentClient.lightingEquipment.attributesUpdate({ equipmentId: input.equipmentId }, { attributes: input.attributes }, lightingAuthorization(getState().lightingUser.token))
+    return { equipmentId: input.equipmentId, attributes: data.map(a => ({ attributeId: a.attributeId, attributeName: a.attributeName || '', attributeValue: a.attributeValue || '' })) }
   } catch (error) { return rejectWithValue(lightingError(error)) }
 })
 export const deleteLightingEquipment = equipmentThunk('lightingEquipment/deleteLightingEquipment', async (equipmentId: number, { getState, rejectWithValue }) => {
@@ -127,7 +134,12 @@ const slice = createSlice({ name: 'lightingEquipment', initialState: initialLigh
       const tile = state.items.find(item => item.equipmentId === action.payload.equipmentId)
       if (tile) tile.likesTotal = action.payload.likesTotal
     })
-    const thunks = [loadLightingEquipment, loadLightingEquipmentFeed, loadLightingEquipmentDraft, createLightingEquipment, publishLightingEquipment, deleteLightingEquipment, setLightingEquipmentLike] as const
+    builder.addCase(saveLightingEquipmentAttributes.fulfilled, (state, action) => {
+      if (!current(state, saveLightingEquipmentAttributes.typePrefix, action.meta.requestId)) return
+      if (state.feed?.equipmentId === action.payload.equipmentId) state.feed.attributes = action.payload.attributes
+      if (state.draft?.equipmentId === action.payload.equipmentId) state.draft.attributes = action.payload.attributes
+    })
+    const thunks = [saveLightingEquipmentAttributes, loadLightingEquipment, loadLightingEquipmentFeed, loadLightingEquipmentDraft, createLightingEquipment, publishLightingEquipment, deleteLightingEquipment, setLightingEquipmentLike] as const
     // Request id защищает от ответов старого фильтра, выхода и смены пользователя.
     builder.addMatcher(isPending(...thunks), (state, action) => {
       state.pending[action.type.slice(0, -8)] = action.meta.requestId; state.error = null

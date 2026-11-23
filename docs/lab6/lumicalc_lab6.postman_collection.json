@@ -11,6 +11,10 @@
     {
       "key": "lightingJwt",
       "value": ""
+    },
+    {
+      "key": "equipmentId",
+      "value": "1"
     }
   ],
   "item": [
@@ -61,6 +65,40 @@
           }
         }
       ]
+    },
+    {
+      "name": "Справочник характеристик",
+      "request": {
+        "method": "GET",
+        "url": "{{lightingApiUrl}}/lighting-equipment/attributes"
+      }
+    },
+    {
+      "name": "Заменить характеристики своего светильника",
+      "request": {
+        "method": "PUT",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{lightingJwt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{lightingApiUrl}}/lighting-equipment/{{equipmentId}}/attributes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"attributes\": [\n    {\n      \"attributeName\": \"Цоколь\",\n      \"attributeValue\": \"E27\"\n    }\n  ]\n}"
+        }
+      }
     }
   ]
 }

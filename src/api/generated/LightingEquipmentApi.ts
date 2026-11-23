@@ -10,7 +10,24 @@
  * ---------------------------------------------------------------
  */
 
+export interface DsLightingAttributeSerializer {
+  attributeId?: number;
+  attributeName?: string;
+}
+
+export interface DsLightingEquipmentAttributeInput {
+  attributeName?: string;
+  attributeValue?: string;
+}
+
+export interface DsLightingEquipmentAttributeSerializer {
+  attributeId?: number;
+  attributeName?: string;
+  attributeValue?: string;
+}
+
 export interface DsLightingEquipmentFeedSerializer {
+  attributes?: DsLightingEquipmentAttributeSerializer[];
   beamAngleDeg?: number;
   creator?: DsLightingUserSerializer;
   equipmentId?: number;
@@ -32,6 +49,7 @@ export interface DsLightingEquipmentLikesSerializer {
 }
 
 export interface DsLightingEquipmentSerializer {
+  attributes?: DsLightingEquipmentAttributeSerializer[];
   beamAngleDeg?: number;
   createdAt?: string;
   creatorId?: number;
@@ -81,6 +99,7 @@ export interface DsLoginLightingUserSerializer {
 }
 
 export interface DsPublishLightingEquipmentSerializer {
+  attributes?: DsLightingEquipmentAttributeInput[];
   beamAngleDeg?: number;
   powerWatt?: number;
   shortDescription?: string;
@@ -93,6 +112,10 @@ export interface DsRegisterLightingUserSerializer {
   login?: string;
   /** @example "lumicalc-demo" */
   password?: string;
+}
+
+export interface DsSetLightingEquipmentAttributesSerializer {
+  attributes?: DsLightingEquipmentAttributeInput[];
 }
 
 export interface DsSetLightingEquipmentLikeSerializer {
@@ -126,6 +149,11 @@ export interface FeedListParams {
 }
 
 export interface LightingEquipmentDeleteParams {
+  /** Ид светильника */
+  equipmentId: number;
+}
+
+export interface AttributesUpdateParams {
   /** Ид светильника */
   equipmentId: number;
 }
@@ -387,6 +415,22 @@ export class LightingEquipmentApi<
       }),
 
     /**
+     * @description Наименования произвольных атрибутов. Значения находятся в подробном ответе ленты.
+     *
+     * @tags lighting-equipment
+     * @name AttributesList
+     * @summary Справочник характеристик светильников
+     * @request GET:/lighting-equipment/attributes
+     */
+    attributesList: (params: RequestParams = {}) =>
+      this.request<DsLightingAttributeSerializer[], any>({
+        path: `/lighting-equipment/attributes`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * @description Светильник в статусе «черновик», ид не указывается: черновик не более одного.
      *
      * @tags lighting-equipment
@@ -438,6 +482,33 @@ export class LightingEquipmentApi<
         path: `/lighting-equipment/${equipmentId}`,
         method: "DELETE",
         secure: true,
+        ...params,
+      }),
+
+    /**
+     * @description Полная замена набора у своего черновика или опубликованного светильника; пустой массив удаляет все его значения. Новые имена добавляются в справочник без изменения схемы БД.
+     *
+     * @tags lighting-equipment
+     * @name AttributesUpdate
+     * @summary Заменить характеристики своего светильника
+     * @request PUT:/lighting-equipment/{equipment_id}/attributes
+     * @secure
+     */
+    attributesUpdate: (
+      { equipmentId }: AttributesUpdateParams,
+      request: DsSetLightingEquipmentAttributesSerializer,
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        DsLightingEquipmentAttributeSerializer[],
+        DsStatusSerializer
+      >({
+        path: `/lighting-equipment/${equipmentId}/attributes`,
+        method: "PUT",
+        body: request,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
         ...params,
       }),
 

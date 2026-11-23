@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import { createLightingStore } from '../src/store/store'
 import { lightingEquipmentClient, lightingMediaUrl } from '../src/api/lightingEquipmentClient'
-import { loadLightingEquipment, loadLightingEquipmentFeed, lightingEquipmentPowerChanged, initialLightingEquipmentState } from '../src/store/lightingEquipmentSlice'
+import { loadLightingEquipment, loadLightingEquipmentFeed, lightingEquipmentPowerChanged, initialLightingEquipmentState, saveLightingEquipmentAttributes } from '../src/store/lightingEquipmentSlice'
 import { lightingUserAuthenticated, lightingUserSignedOut } from '../src/store/lightingUserSlice'
 
 const user = { userId: 1, login: 'a.parahnevich', fullName: 'Парахневич А.' }
@@ -55,4 +55,22 @@ test('HTTP 404 не подменяется mock; путь S3 сохраняет 
   assert.equal(store.getState().lightingEquipment.feed, null)
   assert.equal(store.getState().lightingEquipment.error, 'Светильник не найден')
   assert.equal(lightingMediaUrl('http://localhost:9000/lighting-equipment/a.jpg'), '/s3/lighting-equipment/a.jpg')
+})
+
+test('характеристики читаются из API и заменяются через сгенерированный клиент', async () => {
+ const store = createLightingStore()
+ store.dispatch(lightingUserAuthenticated({ user, token: 'attributes-test' }))
+ lightingEquipmentClient.instance.defaults.adapter = async config => response(config, { equipmentId: 1, equipmentName: 'Лампа', creator: user, attributes: [{ attributeId: 1, attributeName: 'Цоколь', attributeValue: 'E27' }] })
+ await store.dispatch(loadLightingEquipmentFeed(1))
+ assert.equal(store.getState().lightingEquipment.feed?.attributes?.[0].attributeValue, 'E27')
+ assert.equal(store.getState().lightingEquipment.feed?.creatorId, 1)
+ lightingEquipmentClient.instance.defaults.adapter = async config => {
+  assert.equal(config.url, '/lighting-equipment/1/attributes')
+  assert.equal(config.method, 'put')
+  assert.equal(config.headers.Authorization, 'Bearer attributes-test')
+  assert.deepEqual(JSON.parse(config.data), { attributes: [] })
+  return response(config, [])
+ }
+ await store.dispatch(saveLightingEquipmentAttributes({ equipmentId: 1, attributes: [] }))
+ assert.deepEqual(store.getState().lightingEquipment.feed?.attributes, [])
 })
