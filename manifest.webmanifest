@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "LumiCalc — каталог светильников",
+  "short_name": "LumiCalc",
+  "description": "Светильники, видеопревью и фильтр по мощности.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f66300",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "icons/lumicalc-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/lumicalc-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/lumicalc-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
