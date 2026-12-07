@@ -69,8 +69,8 @@ test('характеристики читаются из API и заменяют
   assert.equal(config.method, 'put')
   assert.equal(config.headers.Authorization, 'Bearer attributes-test')
   assert.deepEqual(JSON.parse(config.data), { attributes: [] })
-  return response(config, [])
+  return response(config, [{ attributeId: 1, attributeName: 'Цоколь', attributeValue: '' }])
  }
  await store.dispatch(saveLightingEquipmentAttributes({ equipmentId: 1, attributes: [] }))
- assert.deepEqual(store.getState().lightingEquipment.feed?.attributes, [])
+ assert.deepEqual(store.getState().lightingEquipment.feed?.attributes, [{ attributeId: 1, attributeName: 'Цоколь', attributeValue: '' }])
 })

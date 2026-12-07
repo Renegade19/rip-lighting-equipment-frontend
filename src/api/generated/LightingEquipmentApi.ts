@@ -23,6 +23,7 @@ export interface DsLightingEquipmentAttributeInput {
 export interface DsLightingEquipmentAttributeSerializer {
   attributeId?: number;
   attributeName?: string;
+  /** В ответе пустая строка означает отсутствие значения. */
   attributeValue?: string;
 }
 
@@ -449,7 +450,7 @@ export class LightingEquipmentApi<
       }),
 
     /**
-     * @description Один метод, оба параметра необязательны. Без параметров — первый опубликованный, ?equipmentId=3 — по ид, ?equipmentId=3&next=true — следующий после указанного. Доступен гостю. С токеном заполняется признак isLikedByCurrentUser.
+     * @description Один метод, оба параметра необязательны. Без параметров — первый опубликованный, ?equipmentId=3 — по ид, ?equipmentId=3&next=true — следующий после указанного. Доступен гостю. С токеном заполняется признак isLikedByCurrentUser. Поле attributes содержит общий справочник с пустыми строками для незаполненных значений модели.
      *
      * @tags lighting-equipment
      * @name FeedList
@@ -486,7 +487,7 @@ export class LightingEquipmentApi<
       }),
 
     /**
-     * @description Полная замена набора у своего черновика или опубликованного светильника; пустой массив удаляет все его значения. Новые имена добавляются в справочник без изменения схемы БД.
+     * @description Полная замена набора у своего черновика или опубликованного светильника; пустой массив удаляет все его значения. Новые имена добавляются в общий справочник. Ответ включает весь справочник, для незаполненных атрибутов значение пустое.
      *
      * @tags lighting-equipment
      * @name AttributesUpdate

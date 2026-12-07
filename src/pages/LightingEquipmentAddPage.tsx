@@ -1,13 +1,69 @@
 import { useEffect, useState } from 'react'
 import { Alert, Button, Form } from 'react-bootstrap'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useLightingDispatch, useLightingSelector } from '../store/hooks'
-import { createLightingEquipment, deleteLightingEquipment, loadLightingEquipmentDraft, publishLightingEquipment } from '../store/lightingEquipmentSlice'
-import { LightingEquipmentAttributeEditor } from '../components/LightingEquipmentAttributes'
-import type { LightingEquipmentAttribute } from '../types/lightingEquipment'
+import { createLightingEquipment, deleteLightingEquipment, loadLightingEquipmentDraft, loadLightingEquipmentFeed, publishLightingEquipment, saveLightingEquipmentAttributes } from '../store/lightingEquipmentSlice'
+import { assignedLightingEquipmentAttributes, LightingEquipmentAttributeEditor } from '../components/LightingEquipmentAttributes'
+import type { LightingEquipment, LightingEquipmentAttribute } from '../types/lightingEquipment'
 import { LightingEquipmentImage } from '../components/LightingEquipmentImage'
 
 export function LightingEquipmentAddPage() {
+  const [params] = useSearchParams()
+  const token = useLightingSelector(state => state.lightingUser.token)
+  const edit = params.get('edit')
+  if (!token) return <Navigate to="/lighting-users/login" replace />
+  if (edit === null) return <LightingEquipmentDraftForm />
+  if (!/^[1-9]\d*$/.test(edit) || !Number.isSafeInteger(Number(edit))) {
+    return <Alert variant="light">Светильник недоступен.</Alert>
+  }
+  return <LightingEquipmentEdit key={`${token}:${edit}`} equipmentId={Number(edit)} />
+}
+
+function LightingEquipmentEdit({ equipmentId }: { equipmentId: number }) {
+  const dispatch = useLightingDispatch()
+  const userId = useLightingSelector(state => state.lightingUser.user?.userId)
+  const [equipment, setEquipment] = useState<LightingEquipment | null>()
+  useEffect(() => {
+    let active = true
+    const request = dispatch(loadLightingEquipmentFeed(equipmentId))
+    void request.unwrap().then(
+      result => { if (active) setEquipment(result.equipment) },
+      () => { if (active) setEquipment(null) },
+    )
+    return () => { active = false; request.abort() }
+  }, [dispatch, equipmentId])
+
+  if (equipment === undefined) return null
+  if (!equipment || equipment.creatorId !== userId) {
+    return <Alert variant="light">Светильник недоступен для редактирования. <Link to="/lighting-equipment">Вернуться к плитке</Link></Alert>
+  }
+  return <LightingEquipmentEditForm equipment={equipment} />
+}
+
+function LightingEquipmentEditForm({ equipment }: { equipment: LightingEquipment }) {
+  const dispatch = useLightingDispatch()
+  const navigate = useNavigate()
+  const [attributes, setAttributes] = useState(equipment.attributes ?? [])
+  const details = `/lighting-equipment/feed/${equipment.equipmentId}`
+  return <section className="lighting-equipment-form-page">
+    <h1>Редактирование характеристик</h1>
+    <p>{equipment.equipmentName}</p>
+    <Form onSubmit={async event => {
+      event.preventDefault()
+      const result = await dispatch(saveLightingEquipmentAttributes({
+        equipmentId: equipment.equipmentId,
+        attributes: assignedLightingEquipmentAttributes(attributes),
+      }))
+      if (saveLightingEquipmentAttributes.fulfilled.match(result)) navigate(details)
+    }}>
+      <LightingEquipmentAttributeEditor attributes={attributes} onChange={setAttributes} />
+      <Button type="submit">Сохранить</Button>
+      <Link to={details}>Отмена</Link>
+    </Form>
+  </section>
+}
+
+function LightingEquipmentDraftForm() {
   const dispatch = useLightingDispatch()
   const navigate = useNavigate()
   const token = useLightingSelector(state => state.lightingUser.token)
@@ -46,7 +102,7 @@ export function LightingEquipmentAddPage() {
       <video className="lighting-equipment-draft-video" src={draft.videoUrl} controls muted />
       <Form onSubmit={async event => {
         event.preventDefault()
-        const result = await dispatch(publishLightingEquipment({ equipmentId: draft.equipmentId, shortDescription: description.trim(), powerWatt: Number(power), beamAngleDeg: Number(angle), attributes }))
+        const result = await dispatch(publishLightingEquipment({ equipmentId: draft.equipmentId, shortDescription: description.trim(), powerWatt: Number(power), beamAngleDeg: Number(angle), attributes: assignedLightingEquipmentAttributes(attributes) }))
         if (publishLightingEquipment.fulfilled.match(result)) navigate(`/lighting-equipment/feed/${draft.equipmentId}`)
       }}>
         <Form.Group controlId="lighting-equipment-description"><Form.Label>Краткое описание</Form.Label><Form.Control as="textarea" rows={3} required maxLength={500} value={description} onChange={event => setDescription(event.target.value)} /></Form.Group>

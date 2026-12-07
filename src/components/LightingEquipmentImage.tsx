@@ -3,9 +3,15 @@ import { Card } from 'react-bootstrap'
 
 export const defaultLightingEquipmentImage = '/media/default-lighting-equipment.svg'
 
-export function LightingEquipmentImage({ imageUrl, equipmentName, className = '' }: {
+type LightingEquipmentImageProps = {
   imageUrl: string; equipmentName: string; className?: string
-}) {
+}
+
+export function LightingEquipmentImage(props: LightingEquipmentImageProps) {
+  return <LightingEquipmentImageSource key={props.imageUrl} {...props} />
+}
+
+function LightingEquipmentImageSource({ imageUrl, equipmentName, className = '' }: LightingEquipmentImageProps) {
   const [isLightingEquipmentImageUnavailable, setIsLightingEquipmentImageUnavailable] = useState(false)
   return <Card.Img className={className} src={isLightingEquipmentImageUnavailable || !imageUrl
     ? defaultLightingEquipmentImage : imageUrl}
