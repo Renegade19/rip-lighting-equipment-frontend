@@ -25,3 +25,12 @@ test('прямая ссылка принимает только существу
   assert.equal(getLightingEquipmentById('7')?.equipmentId, 7)
   for (const id of ['0', '-1', '01', '1.5', '999', 'abc', '9007199254740993', undefined]) assert.equal(getLightingEquipmentById(id), undefined)
 })
+
+test('общий справочник сохраняет пустые значения у других моделей', () => {
+  const first = getLightingEquipmentById('1')?.attributes
+  const fourth = getLightingEquipmentById('4')?.attributes
+  assert.ok(first && fourth)
+  assert.deepEqual(first.map(row => row.attributeId), fourth.map(row => row.attributeId))
+  assert.equal(first.find(row => row.attributeName === 'Управление')?.attributeValue, 'Matter')
+  assert.equal(fourth.find(row => row.attributeName === 'Управление')?.attributeValue, '')
+})
