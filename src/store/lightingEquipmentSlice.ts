@@ -2,11 +2,13 @@ import { createAsyncThunk, createSlice, isAnyOf, isPending, isRejected, type Pay
 import axios from 'axios'
 import { lightingEquipmentClient, lightingAuthorization, lightingError, lightingMediaUrl, isLightingBackendUnavailable } from '../api/lightingEquipmentClient'
 import { lightingEquipmentMock } from '../mocks/lightingEquipmentMock'
-import { defaultLightingEquipmentPowerFilter, filterLightingEquipment } from '../modules/lightingEquipmentRepository'
+import { defaultLightingEquipmentPowerFilter, filterLightingEquipment, getLightingEquipmentById } from '../modules/lightingEquipmentRepository'
 import { lightingUserAuthenticated, lightingUserSignedOut } from './lightingUserSlice'
 import type { RootState } from './store'
 import type { LightingEquipment, LightingEquipmentPowerFilter, LightingEquipmentAttribute } from '../types/lightingEquipment'
 import type { DsLightingEquipmentSerializer, DsLightingEquipmentFeedSerializer, DsLightingEquipmentTileSerializer } from '../api/generated/LightingEquipmentApi'
+
+import { lightingPagesDemo } from '../lightingDeployment'
 
 type RequestConfig = { state: RootState; rejectValue: string }
 const equipmentThunk = createAsyncThunk.withTypes<RequestConfig>()
@@ -25,6 +27,7 @@ export function normalizeLightingEquipment(row: DsLightingEquipmentSerializer | 
 export const loadLightingEquipment = equipmentThunk('lightingEquipment/loadLightingEquipment', async (_, { getState, rejectWithValue, signal }) => {
   const { powerFilter } = getState().lightingEquipment
   const token = getState().lightingUser.token
+  if (lightingPagesDemo) return { items: filterLightingEquipment(lightingEquipmentMock, powerFilter), source: 'mock' as const }
   try {
     const { data } = await lightingEquipmentClient.lightingEquipment.lightingEquipmentList(powerFilter, { ...lightingAuthorization(token), signal })
     return { items: data.map(normalizeLightingEquipment), source: 'backend' as const }
@@ -35,12 +38,21 @@ export const loadLightingEquipment = equipmentThunk('lightingEquipment/loadLight
 })
 export const loadLightingEquipmentFeed = equipmentThunk('lightingEquipment/loadLightingEquipmentFeed', async (equipmentId: number | undefined, { getState, rejectWithValue, signal }) => {
   const token = getState().lightingUser.token
+  const mockEquipment = () => equipmentId === undefined
+    ? lightingEquipmentMock.find(item => item.equipmentStatus === 'опубликован')
+    : getLightingEquipmentById(String(equipmentId))
+  if (lightingPagesDemo) {
+    const equipment = mockEquipment()
+    return equipment
+      ? { equipment, source: 'mock' as const }
+      : rejectWithValue('Светильник недоступен.')
+  }
   try {
     const { data } = await lightingEquipmentClient.lightingEquipment.feedList({ equipmentId }, { ...lightingAuthorization(token), signal })
     return { equipment: normalizeLightingEquipment(data), source: 'backend' as const }
   } catch (error) {
     if (!token && isLightingBackendUnavailable(error)) {
-      const equipment = lightingEquipmentMock.find(item => item.equipmentStatus === 'опубликован' && (!equipmentId || item.equipmentId === equipmentId))
+      const equipment = mockEquipment()
       if (equipment) return { equipment, source: 'mock' as const }
     }
     return rejectWithValue(lightingError(error))

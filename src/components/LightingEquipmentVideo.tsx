@@ -1,8 +1,9 @@
+import { lightingStaticUrl } from '../lightingDeployment'
 import { useState } from 'react'
 import { defaultLightingEquipmentImage } from './LightingEquipmentImage'
 import type { LightingEquipment } from '../types/lightingEquipment'
 
-export const defaultLightingEquipmentVideo = '/media/default-lighting-video.mp4'
+export const defaultLightingEquipmentVideo = lightingStaticUrl('media/default-lighting-video.mp4')
 
 export function LightingEquipmentVideo({ lightingEquipment }: { lightingEquipment: LightingEquipment }) {
   const [isLightingEquipmentVideoUnavailable, setIsLightingEquipmentVideoUnavailable] = useState(false)

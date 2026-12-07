@@ -21,6 +21,7 @@ function LightingEquipmentFeedContent({ equipment, nextEquipment }: { equipment:
   useEffect(() => { document.title = `${equipment.equipmentName} — LumiCalc` }, [equipment.equipmentName])
   return <><article className="lighting-equipment-feed" ref={videoPanel}>
     <LightingEquipmentVideo key={equipment.equipmentId} lightingEquipment={equipment} />
+    <Link className="lighting-equipment-feed-back" to="/lighting-equipment">← Плитка</Link>
     <div className="lighting-equipment-feed-gradient" />
     <div className="lighting-equipment-feed-info"><h1>{equipment.equipmentName}</h1>
       <Button variant="link" className="lighting-equipment-description-toggle"
@@ -37,6 +38,7 @@ function LightingEquipmentFeedContent({ equipment, nextEquipment }: { equipment:
     </aside>
   </article>
   <section className="lighting-equipment-details" aria-labelledby="lighting-equipment-attributes-title">
+    <Link className="lighting-equipment-back-to-tiles" to="/lighting-equipment">Вернуться к плитке</Link>
     <h2 id="lighting-equipment-attributes-title">Дополнительные характеристики</h2>
     <LightingEquipmentAttributeList attributes={equipment.attributes} />
     {isOwn && <Link to={`/lighting-equipment/add?edit=${equipment.equipmentId}`}>Изменить характеристики</Link>}

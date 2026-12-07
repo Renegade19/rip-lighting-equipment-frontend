@@ -1,7 +1,8 @@
+import { lightingStaticUrl } from '../lightingDeployment'
 import { useState } from 'react'
 import { Card } from 'react-bootstrap'
 
-export const defaultLightingEquipmentImage = '/media/default-lighting-equipment.svg'
+export const defaultLightingEquipmentImage = lightingStaticUrl('media/default-lighting-equipment.svg')
 
 type LightingEquipmentImageProps = {
   imageUrl: string; equipmentName: string; className?: string

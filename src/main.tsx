@@ -7,3 +7,9 @@ import { LightingEquipmentApp } from './LightingEquipmentApp'
 createRoot(document.getElementById('root')!).render(
   <StrictMode><LightingEquipmentApp /></StrictMode>,
 )
+
+if (import.meta.env.MODE === 'pages' && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(error => {
+    console.error('Не удалось подготовить LumiCalc для работы без сети.', error)
+  })
+}

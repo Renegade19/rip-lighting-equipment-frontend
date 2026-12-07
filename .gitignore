@@ -5,3 +5,7 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+
+# Локальный центр сертификации и сертификат HTTPS
+.certs/
+dist-pages/

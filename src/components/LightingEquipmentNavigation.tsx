@@ -4,6 +4,8 @@ import { LightingEquipmentIcon } from './LightingEquipmentIcon'
 import { useLightingDispatch, useLightingSelector } from '../store/hooks'
 import { lightingUserClient, lightingTokenKey, lightingAuthorization, lightingError } from '../api/lightingEquipmentClient'
 import { lightingUserRequestStarted, lightingUserSignedOut, lightingUserRequestFailed } from '../store/lightingUserSlice'
+import { lightingPagesDemo } from '../lightingDeployment'
+
 export function LightingEquipmentNavigation() {
   const dispatch = useLightingDispatch()
   const navigate = useNavigate()
@@ -23,6 +25,6 @@ export function LightingEquipmentNavigation() {
         navigate('/lighting-equipment')
       } catch (error) { dispatch(lightingUserRequestFailed(lightingError(error))) }
     }}><LightingEquipmentIcon name="login" /><span>Выход</span></Nav.Link>
-      : <Nav.Link as={NavLink} to="/lighting-users/login" disabled={busy}><LightingEquipmentIcon name="login" /><span>Вход</span></Nav.Link>}
+      : <Nav.Link as={NavLink} to="/lighting-users/login" disabled={lightingPagesDemo || busy}><LightingEquipmentIcon name="login" /><span>Вход</span></Nav.Link>}
   </Nav></Navbar>
 }
