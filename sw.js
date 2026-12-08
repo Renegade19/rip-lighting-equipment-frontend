@@ -1,5 +1,5 @@
-const version = '440cf614e8e49ea2'
-const files = ["assets/index-BsIypC9M.js","assets/index-WfnMPc9b.css","icons/lumicalc-192.png","icons/lumicalc-512-maskable.png","icons/lumicalc-512.png","index.html","lighting-equipment-icon.svg","manifest.webmanifest","media/default-lighting-equipment.svg","media/default-lighting-video.mp4","media/smart-matter-classic-a.mp4","media/vintage-1906-big-elipse-6-smoke-e27.jpg","media/vintage-1906-big-oval-10-smoke-e27.jpg","media/vintage-1906-classic-a.jpg","media/vintage-1906-classic-b40-clear-e14.jpg","media/vintage-1906-edison-22-gold-e27.jpg","media/vintage-1906-edison-28-gold-e27.jpg"]
+const version = '458a77a95b82a9d0'
+const files = ["assets/index-BMciYquB.js","assets/index-D0cH9umP.css","icons/lumicalc-192.png","icons/lumicalc-512-maskable.png","icons/lumicalc-512.png","index.html","lighting-equipment-icon.svg","manifest.webmanifest","media/default-lighting-equipment.svg","media/default-lighting-video.mp4","media/smart-matter-classic-a.mp4","media/vintage-1906-big-elipse-6-smoke-e27.jpg","media/vintage-1906-big-oval-10-smoke-e27.jpg","media/vintage-1906-classic-a.jpg","media/vintage-1906-classic-b40-clear-e14.jpg","media/vintage-1906-edison-22-gold-e27.jpg","media/vintage-1906-edison-28-gold-e27.jpg"]
 const scope = self.registration.scope
 const cachePrefix = `lumicalc:${scope}:`
 const cacheName = cachePrefix + version
