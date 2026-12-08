@@ -8,9 +8,9 @@ body { margin: 0; color: #201f27; background: #fff; font-family: 'Helvetica Neue
 a { text-decoration: none; }
 button, a, input { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid #f66300; outline-offset: 3px; }
-.lighting-equipment-screen { width: 100%; height: 100vh; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; background: #fff; }
+.lighting-equipment-screen { width: 100%; max-width: 420px; height: 100vh; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; background: #fff; container: lighting-screen / inline-size; }
 .lighting-equipment-content { flex: 1; min-height: 0; overflow-y: auto; }
-.lighting-equipment-tile-page { width: min(100%, 1200px); margin-inline: auto; padding: 20px clamp(12px, 3vw, 32px) 24px; }
+.lighting-equipment-tile-page { width: min(100%, 1200px); margin-inline: auto; padding: 20px clamp(12px, 3cqw, 32px) 24px; }
 .lighting-equipment-power-filter { border: 1px solid #e3e3e5; border-radius: 8px; padding: 14px 16px 16px; margin-bottom: 14px; }
 .lighting-equipment-filter-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .lighting-equipment-filter-heading h2 { font-size: 15px; font-weight: 500; margin: 0; }
@@ -29,7 +29,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .lighting-equipment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 16px; }
 .lighting-equipment-card.card { color: #201f27; background: #e3e3e5; border: 1px solid #e3e3e5; border-radius: 8px; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
 .lighting-equipment-card.card:hover { border-color: #f66300; box-shadow: 0 3px 12px #201f2712; }
-.lighting-equipment-card-image.card-img { width: 100%; height: clamp(155px, 27vw, 220px); object-fit: contain; border-radius: 0; background: #fff; }
+.lighting-equipment-card-image.card-img { width: 100%; height: clamp(155px, 27cqw, 220px); object-fit: contain; border-radius: 0; background: #fff; }
 .lighting-equipment-card .card-body { padding: 12px; display: flex; flex-direction: column; }
 .lighting-equipment-card .card-title { font-size: 17px; line-height: 1.3; font-weight: 400; overflow-wrap: anywhere; margin: 0 0 8px; }
 .lighting-equipment-card-power { font-size: 14px; color: #62626b; margin: auto 0 6px; }
@@ -73,7 +73,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .lighting-equipment-not-found h1 { font-size: 22px; }
 /* ЛР6: формы, состояние запросов, удаление. */
 .lighting-equipment-interactions { border: 0; padding: 0; margin: 0; min-width: 0; height: 100%; }
-.lighting-equipment-form-page { width: min(100%, 820px); margin-inline: auto; padding: 24px clamp(12px, 3vw, 32px); }
+.lighting-equipment-form-page { width: min(100%, 820px); margin-inline: auto; padding: 24px clamp(12px, 3cqw, 32px); }
 .lighting-equipment-form-page h1 { font-size: 24px; margin-bottom: 22px; }
 .lighting-equipment-form-page .form-label { margin-top: 14px; }
 .lighting-equipment-form-page .btn { margin: 18px 8px 0 0; }
@@ -113,19 +113,10 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .lighting-equipment-form-page .form-control { min-width: 0; min-height: 44px; }
 .lighting-equipment-form-page .btn { min-height: 44px; }
 
-/* ЛР7. Плитка: 1 / 2 / 3 / 4 колонки. */
-@media (max-width: 359px) {
+/* ЛР7. Колонки зависят от ширины приложения. */
+@container lighting-screen (width < 360px) {
   .lighting-equipment-grid { grid-template-columns: minmax(0, 1fr); }
 }
-@media (min-width: 640px) {
-  .lighting-equipment-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .lighting-equipment-feed-info { left: 28px; right: 130px; }
-  .lighting-equipment-feed-info h1 { font-size: 23px; }
-  .lighting-equipment-feed-side { right: 24px; width: 82px; }
-  .lighting-equipment-upload-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
-  .lighting-equipment-upload-form > p, .lighting-equipment-upload-name { grid-column: 1 / -1; }
-  .lighting-equipment-upload-form > button { justify-self: start; }
-}
-@media (min-width: 960px) {
-  .lighting-equipment-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+@container lighting-screen (min-width: 420px) {
+  .lighting-equipment-tile-page { padding-inline: 20px; }
 }
